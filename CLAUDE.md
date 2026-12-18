@@ -21,7 +21,7 @@ bun run tauri build
 bun run lint
 ```
 
-No test suite is currently configured.
+Tests: `bun run test` (Bun's test runner, files in `src/test/`).
 
 ## Architecture
 
@@ -29,10 +29,10 @@ No test suite is currently configured.
 
 ### Frontend (`src/`)
 
-- **Entry**: `main.tsx` → `App.tsx` → `ComponentExample` (layout with sidebar + routing)
-- **State**: `src/contexts/AppContent.tsx` — single React Context for all app state: profiles, devices, mute state, settings. Listens to `mute-state-changed` events from Rust via Tauri's event system.
+- **Entry**: `main.tsx` → `App.tsx`
+- **State**: `src/contexts/AppContent.tsx` provides three contexts (`AppContext`, `MuteContext`, `SettingsContext`). Listens to `mute-state-changed` events from Rust via Tauri's event system.
 - **Pages**: `dashboard/`, `profiles/`, `settings/` — purely presentational, call Tauri commands via `@tauri-apps/api/core`'s `invoke()`
-- **i18n**: `src/i18n.ts` + `public/locales/{en,de}/translation.json` — use `t()` from `useTranslation()` everywhere; no hardcoded UI strings
+- **i18n**: `src/i18n.ts` + `src/locales/{en,de}/translation.json` — use `t()` from `useTranslation()` everywhere; no hardcoded UI strings
 - **UI**: shadcn/ui components in `src/components/ui/`, Tailwind CSS v4 with `@plugin "@tailwindcss/typography"` registered in `src/index.css`
 
 ### Backend (`src-tauri/src/`)
@@ -55,9 +55,9 @@ All commands return `Result<T, String>` — errors surface as toast notification
 - **Mute state**: Cached as `Arc<AtomicBool>` in Rust; polled every 500ms to catch external changes; emitted as events to frontend
 - **Config**: Auto-loaded on startup; active profile auto-activated; `startMuted` only applies at launch
 
-# context-mode — MANDATORY routing rules
+# context-mode routing rules
 
-You have context-mode MCP tools available. These rules are NOT optional — they protect your context window from flooding. A single unrouted command can dump 56 KB into context and waste the entire session.
+Use the context-mode MCP tools as routed below. They keep large outputs out of the context window: a single unrouted command can add 56 KB.
 
 ## BLOCKED commands — do NOT attempt these
 
@@ -116,7 +116,7 @@ When spawning subagents (Agent/Task tool), the routing block is automatically in
 
 ## Output constraints
 
-- Keep responses under 500 words.
+- Keep chat replies focused on what was asked; long material goes in files.
 - Write artifacts (code, configs, PRDs) to FILES — never return them as inline text. Return only: file path + 1-line description.
 - When indexing content, use descriptive source labels so others can `ctx_search(source: "label")` later.
 
