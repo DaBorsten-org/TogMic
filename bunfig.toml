@@ -1,4 +1,6 @@
 [install]
+# Only install packages published at least 1 day ago (supply chain protection)
+minimumReleaseAge = "1d"
 linker = "isolated"
 
 [test]
